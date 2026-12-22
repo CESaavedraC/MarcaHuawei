@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Cámara con marca de agua</title>
 <meta name="claude:search" content="Aplicación de cámara para terreno que pone una marca de agua pequeña en la esquina inferior izquierda de cada foto: logo, título y subtítulo, fecha y hora, proyecto, quién reporta y coordenadas GPS. Las fotos se agrupan por título, quedan guardadas en el teléfono y se descargan una a una o todas seguidas. Parecida a las apps de cámara con timestamp para reportes fotográficos.">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -29,63 +29,96 @@ input[type=text],input[type=datetime-local],select{width:100%;min-height:44px;bo
 <body>
 
 <style>
-.hero{background:var(--hero);color:#fff;padding:20px 0 24px}
-.hero h1{font-size:clamp(30px,7vw,44px)}
-.hero p{margin:6px 0 14px;color:#c4d2e6}
-.cur{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-.cur label{display:grid;gap:4px;font-size:14px;color:#c4d2e6}
-.cur input{background:#fff;color:#0f1b2e;border:0;font-size:18px;font-weight:600}
-.shots{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:10px;margin-top:12px}
-label.btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:62px;border-radius:14px;font-weight:700;font-family:"Barlow Condensed",sans-serif;font-size:21px;cursor:pointer;text-align:center;padding:8px}
-label.btn input,label.more input,label.sm input{position:absolute;opacity:0;width:1px;height:1px}
-.cam{background:var(--acc);color:#fff}
-.gal{background:#fff;color:var(--hero)}
-.st{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:12px;font-size:15px;color:#c4d2e6}
-.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#7d8ca3;margin-right:6px;vertical-align:middle}
+body{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+.top{background:var(--hero);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 0 64px;position:relative;overflow:hidden}
+.top::after{content:"";position:absolute;inset:auto -10% -60px auto;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,rgba(255,90,31,.35),transparent 65%);pointer-events:none}
+.tb{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+@media(max-width:600px){.tb{flex-direction:column-reverse;gap:10px}.pill{max-width:100%}}
+.top h1{font-size:clamp(30px,7.5vw,46px)}
+.top p{margin:6px 0 0;color:#c4d2e6;max-width:46ch}
+.pill{flex:none;display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600;color:#e6edf7;max-width:52vw}
+#gst{display:inline}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#7d8ca3;margin-right:6px;vertical-align:middle;box-shadow:0 0 0 3px rgba(255,255,255,.06)}
 .dot.ok{background:#3ddc84}.dot.wait{background:#ffc23d}.dot.err{background:#ff5a5a}
-.hc b{color:#fff}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.chips button{min-height:40px;border-radius:999px;background:transparent;color:#fff;border:1px solid #3d5577;font-weight:500;font-size:15px}
-.chips button.on{background:#fff;color:var(--hero);border-color:#fff;font-weight:700}
-.prev{margin-top:16px;border-radius:14px;overflow:hidden;background:#09182d;position:relative}
-.prev canvas{width:100%;aspect-ratio:4/3;display:block}
-.prev small{position:absolute;top:8px;left:10px;font-size:13px;color:#c4d2e6;background:rgba(0,0,0,.35);padding:2px 8px;border-radius:6px}
 </style>
-<header class="hero">
- <div class="wrap">
-  <h1>Cámara con marca de agua</h1>
-  <p>Logo, título, fecha, hora, proyecto, quién reporta y GPS en cada foto.</p>
-  <div class="cur">
-   <label>Título<input type="text" id="title" placeholder="Ej: PB21" autocomplete="off"></label>
-   <label>Subtítulo<input type="text" id="sub" placeholder="Ej: PCS03" autocomplete="off"></label>
-  </div>
-  <div class="shots">
-   <label class="btn cam"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span id="camL">Tomar foto</span><input type="file" id="cam" accept="image/*" capture="environment"></label>
-   <label class="btn gal">Varias desde galería<input type="file" id="gal" accept="image/*" multiple></label>
-  </div>
-  <div class="st"><span id="gst"><span class="dot"></span>GPS</span><span id="hc" class="hc"></span></div>
-  <div id="chips" class="chips"></div>
-  <div class="prev"><small>Vista previa de la marca</small><canvas id="pv" width="800" height="600"></canvas></div>
+<header class="top">
+ <div class="wrap tb">
+  <div><h1>Cámara con marca de agua</h1>
+  <p>Logo, título, fecha, hora, proyecto, quién reporta y GPS en cada foto.</p></div>
+  <span class="pill"><span id="gst"><span class="dot"></span>GPS</span></span>
  </div>
 </header>
 
 <style>
-.set{padding:22px 0}
-.set h2{font-size:28px;margin-bottom:12px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.ses{margin-top:-46px;position:relative;z-index:1}
+.sc{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 10px 30px rgba(8,20,40,.18);display:grid;gap:14px}
+.cur{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.cur label{display:grid;gap:4px;font-size:14px;color:var(--mut);font-weight:600}
+.cur input{font-size:20px;font-weight:700;font-family:"Barlow Condensed",Barlow,sans-serif;letter-spacing:.01em;border-width:2px}
+.cur input:focus{border-color:var(--acc)}
+.st{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:15px;color:var(--mut);min-height:0}
+.hc b{color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips:empty,.st:has(.hc:empty){display:none}
+.chips button{min-height:40px;border-radius:999px;background:var(--bg);color:var(--ink);border:1px solid var(--line);font-weight:600;font-size:15px}
+.chips button.on{background:var(--hero);color:#fff;border-color:var(--hero)}
+.prev{border-radius:14px;overflow:hidden;background:#09182d;position:relative}
+.prev canvas{width:100%;aspect-ratio:4/3;display:block}
+.prev small{position:absolute;top:8px;left:10px;font-size:13px;color:#fff;background:rgba(0,0,0,.4);padding:3px 9px;border-radius:999px}
+</style>
+<section class="wrap ses">
+ <div class="sc">
+  <div class="cur">
+   <label>Título<input type="text" id="title" placeholder="Ej: PB21" autocomplete="off"></label>
+   <label>Subtítulo<input type="text" id="sub" placeholder="Ej: PCS03" autocomplete="off"></label>
+  </div>
+  <div class="st"><span id="hc" class="hc"></span></div>
+  <div id="chips" class="chips"></div>
+  <div class="prev"><small>Vista previa de la marca</small><canvas id="pv" width="800" height="600"></canvas></div>
+ </div>
+</section>
+
+<style>
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:5;background:light-dark(rgba(255,255,255,.92),rgba(11,20,36,.92));backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:10px 0 calc(10px + env(safe-area-inset-bottom))}
+.dk{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:10px;max-width:640px}
+label.btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:64px;border-radius:16px;font-weight:700;font-family:"Barlow Condensed",sans-serif;font-size:21px;line-height:1.05;cursor:pointer;text-align:center;padding:8px 10px}
+label.btn input,label.more input,label.sm input{position:absolute;opacity:0;width:1px;height:1px}
+.cam{background:var(--acc);color:#fff;box-shadow:0 6px 18px rgba(255,90,31,.35)}
+.cam:active{transform:scale(.98)}
+.cam svg{flex:none;background:rgba(255,255,255,.18);border-radius:50%;padding:6px;width:40px;height:40px}
+label.btn.gal{background:var(--hero);color:#fff;font-size:17px}
+</style>
+<nav class="dock" aria-label="Captura">
+ <div class="wrap dk">
+  <label class="btn cam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span id="camL">Tomar foto</span><input type="file" id="cam" accept="image/*" capture="environment"></label>
+  <label class="btn gal">Varias desde galería<input type="file" id="gal" accept="image/*" multiple></label>
+ </div>
+</nav>
+
+<style>
+.set{margin-top:18px}
+.set details{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.set summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;min-height:56px}
+.set summary::-webkit-details-marker{display:none}
+.set summary h2{font-size:24px}
+.set summary::after{content:"";width:12px;height:12px;border-right:3px solid var(--mut);border-bottom:3px solid var(--mut);transform:rotate(45deg);transition:transform .2s;margin-right:4px}
+.set details[open] summary::after{transform:rotate(-135deg)}
+.set .in{padding:2px 16px 18px;border-top:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:14px}
 .f{display:grid;gap:6px}
-.f>span{font-size:14px;color:var(--mut);font-weight:500}
+.f>span{font-size:14px;color:var(--mut);font-weight:600}
 .logo{display:flex;gap:12px;align-items:center}
-.logo .th{width:72px;height:72px;border-radius:10px;border:1px solid var(--line);display:grid;place-items:center;background:#fff;flex:none;overflow:hidden;padding:4px}
+.logo .th{width:72px;height:72px;border-radius:12px;border:1px solid var(--line);display:grid;place-items:center;background:#fff;flex:none;overflow:hidden;padding:4px}
 .logo .th img{max-width:100%;max-height:100%}
 .logo .act{display:flex;gap:8px;flex-wrap:wrap}
 label.sm{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;background:var(--hero);color:#fff;font-weight:600;cursor:pointer}
 .chk{display:flex;gap:10px;align-items:center;min-height:44px}
 .chk input{width:22px;height:22px;accent-color:var(--acc);flex:none}
 </style>
-<section class="set wrap">
- <h2>Configuración</h2>
- <div class="grid">
+<section class="wrap set">
+ <details id="cfg">
+  <summary><h2>Configuración</h2></summary>
+  <div class="in"><div class="grid">
   <div class="f"><span>Logo</span>
    <div class="logo"><div class="th" id="lgth"></div>
     <div class="act"><label class="sm">Cambiar logo<input type="file" id="lgf" accept="image/*"></label><button id="lgx">Usar logo Huawei</button></div></div>
@@ -98,31 +131,35 @@ label.sm{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;b
    <label class="chk"><input type="checkbox" id="gpsOn" checked>Incluir ubicación GPS</label>
    <label class="chk"><input type="checkbox" id="lgbg" checked>Fondo blanco detrás del logo</label>
    <label class="chk"><input type="checkbox" id="num">Numerar fotos (Foto 01, 02…)</label></div>
- </div>
+  </div></div>
+ </details>
 </section>
 
 <style>
-.ph{padding:8px 0 40px}
+.ph{padding-block:26px 30px}
 .phh{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
-.phh h2{font-size:28px}
+.phh h2{font-size:30px}
 .bt{display:flex;gap:8px;flex-wrap:wrap}
 .grp{margin-bottom:28px}
-.gh{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;border-bottom:3px solid var(--acc);padding-bottom:8px;margin-bottom:12px}
+.gh{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:var(--hero);color:#fff;border-radius:14px;padding:10px 10px 10px 16px;margin-bottom:12px}
 .gh h3{font-size:24px}
-.gh h3 small{color:var(--mut);font-size:18px;font-weight:600}
-label.more{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;background:var(--hero);color:#fff;font-weight:600;cursor:pointer}
-.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
-.it{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:grid;content-visibility:auto;contain-intrinsic-size:auto 640px}
+.gh h3 small{color:#9fb0c8;font-size:18px;font-weight:600}
+.gh .zg{background:var(--acc);border-color:var(--acc);color:#fff}
+label.more{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;background:rgba(255,255,255,.12);color:#fff;font-weight:600;cursor:pointer}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.it{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:grid;content-visibility:auto;contain-intrinsic-size:auto 640px}
 .it img{width:100%;display:block;background:#09182d;aspect-ratio:4/3;object-fit:contain}
 .it .b{padding:12px;display:grid;gap:10px}
+.it .f>span{font-size:13px}
 .it .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 .it .r{display:flex;gap:8px}
 .it .r button{flex:1}
-.empty{border:2px dashed var(--line);border-radius:14px;padding:28px 16px;text-align:center;color:var(--mut)}
-.ios{margin-top:16px;padding:12px 14px;border-radius:12px;background:light-dark(#fff1ea,#2a1a12);border:1px solid var(--acc);font-size:15px}
-.hint{font-size:14px;color:var(--mut);margin:10px 0 0}
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--hero);color:#fff;padding:10px 16px;border-radius:10px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center;z-index:9}
+.empty{border:2px dashed var(--line);border-radius:16px;padding:28px 18px;text-align:center;color:var(--mut);background:var(--card)}
+.ios{margin-top:16px;padding:14px 16px;border-radius:14px;background:light-dark(#fff1ea,#2a1a12);border-left:5px solid var(--acc);font-size:15px}
+.hint{font-size:14px;color:var(--mut);margin:12px 0 0}
+#toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--hero);color:#fff;padding:10px 16px;border-radius:12px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center;z-index:9;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 #toast.on{opacity:1}
+@media(min-width:900px){.dk{margin-inline:auto}}
 </style>
 <section class="ph wrap">
  <div class="phh"><h2>Fotos <span id="cnt" style="color:var(--mut);font-size:22px"></span></h2>
@@ -353,6 +390,7 @@ async function restore(){const rs=await DB.all();if(!rs||!rs.length)return;rs.so
   const p={id:r.id,n:r.n,file:r.file,thumb,ti,title:r.title,sub:r.sub,date:new Date(r.date),gps:r.gps||''};seq=Math.max(seq,r.id,r.n);photos.push(p);p.el=card(p);if(!r.thumb)DB.put(p)}
  regroup();for(const p of photos)await renderThumb(p)}
 
+if(!$('proj').value.trim()||!$('who').value.trim())$('cfg').open=true;
 upd();
 setLogo(store.get('logo')||DEF_LOGO);
 startGPS();
